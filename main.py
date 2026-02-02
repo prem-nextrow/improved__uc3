@@ -241,12 +241,12 @@ def print_banner():
     banner = """
 ╔══════════════════════════════════════════════════════════════════════╗
 ║                                                                      ║
-║        Production-Grade Page Interaction Capture Tool               ║
+║        Production-Grade Page Interaction Capture Tool                ║
 ║                                                                      ║
 ║        Captures ALL interactive elements on web pages                ║
-║        • Menus & Dropdowns  • Accordions & Tabs                     ║
-║        • Carousels & Sliders • Modals & Overlays                    ║
-║        • Nested Interactions • Smart Deduplication                  ║
+║        • Menus & Dropdowns  • Accordions & Tabs                      ║
+║        • Carousels & Sliders • Modals & Overlays                     ║
+║        • Nested Interactions • Smart Deduplication                   ║
 ║                                                                      ║
 ╚══════════════════════════════════════════════════════════════════════╝
     """

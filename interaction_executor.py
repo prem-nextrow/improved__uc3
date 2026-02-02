@@ -302,34 +302,92 @@ class InteractionExecutor:
         except Exception as e:
             print(f"   ⚠️  Scroll failed: {e}")
     
-    def _perform_interaction(self, element: Locator, interaction_type: str):
-        """
-        Perform the actual interaction on element
+    # def _perform_interaction(self, element: Locator, interaction_type: str):
+    #     """
+    #     Perform the actual interaction on element
         
-        Args:
-            element: Playwright locator
-            interaction_type: Type of interaction (click, hover_then_click, etc.)
-        """
+    #     Args:
+    #         element: Playwright locator
+    #         interaction_type: Type of interaction (click, hover_then_click, etc.)
+    #     """
+    #     currenturl=self.page.url
+    #     if interaction_type == "hover_then_click":
+    #         print(f"   🖱️  Hovering then clicking...")
+    #         element.hover(force=True)
+    #         time.sleep(self.config.ANIMATION_WAIT)
+    #         element.click(timeout=self.config.ELEMENT_TIMEOUT,force=True)
+            
+    #     elif interaction_type == "click":
+    #         print(f"   🖱️  Clicking...")
+    #         element.click(timeout=self.config.ELEMENT_TIMEOUT,force=True)
+            
+    #     elif interaction_type == "carousel_advance":
+    #         print(f"   🎠 Advancing carousel...")
+    #         element.click(timeout=self.config.ELEMENT_TIMEOUT)
+    #         time.sleep(self.config.CAROUSEL_SLIDE_WAIT)
+            
+    #     else:
+    #         # Default to click
+    #         print(f"   🖱️  Clicking (default)...")
+    #         element.click(timeout=self.config.ELEMENT_TIMEOUT)
+
+    #     if currenturl!=self.page.url:
+    #         print("redirecting to previous page")
+    #         self.page.go_back(timeout=5000, wait_until="domcontentloaded")
+
+    def _perform_interaction(self, element: Locator, interaction_type: str):
+     """Perform interaction with JS event prevention"""
+    
+     current_url = self.page.url
+    
+    # Inject JavaScript to prevent navigation
+     self.page.evaluate("""
+        () => {
+            // Prevent all navigation attempts
+            window.addEventListener('beforeunload', (e) => {
+                e.preventDefault();
+                e.returnValue = '';
+            }, { capture: true });
+            
+            // Stop all anchor clicks from navigating
+            document.addEventListener('click', (e) => {
+                if (e.target.tagName === 'A' || e.target.closest('a')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }, { capture: true });
+        }
+    """)
+    
+     try:
+        # Perform your interaction
         if interaction_type == "hover_then_click":
-            print(f"   🖱️  Hovering then clicking...")
             element.hover(force=True)
             time.sleep(self.config.ANIMATION_WAIT)
-            element.click(timeout=self.config.ELEMENT_TIMEOUT,force=True)
-            
+            element.click(timeout=self.config.ELEMENT_TIMEOUT, force=True)
         elif interaction_type == "click":
-            print(f"   🖱️  Clicking...")
-            element.click(timeout=self.config.ELEMENT_TIMEOUT,force=True)
-            
+            element.click(timeout=self.config.ELEMENT_TIMEOUT, force=True)
         elif interaction_type == "carousel_advance":
-            print(f"   🎠 Advancing carousel...")
             element.click(timeout=self.config.ELEMENT_TIMEOUT)
             time.sleep(self.config.CAROUSEL_SLIDE_WAIT)
-            
         else:
-            # Default to click
-            print(f"   🖱️  Clicking (default)...")
             element.click(timeout=self.config.ELEMENT_TIMEOUT)
+            
+        time.sleep(0.3)
+        
+     finally:
+        # Remove event listeners (cleanup)
+        self.page.evaluate("""
+            () => {
+                // Note: Can't easily remove anonymous listeners,
+                // but they'll be gone after page reload anyway
+            }
+        """)
     
+     if self.page.url != current_url:
+        print(f"   ⚠️  Navigation occurred, going back")
+        self.page.go_back(timeout=5000, wait_until="domcontentloaded")
+
     def _take_screenshot(self, interaction: Dict) -> str:
         """
         Take screenshot after interaction
@@ -353,6 +411,7 @@ class InteractionExecutor:
         
         # Wait before screenshot
         time.sleep(self.config.SCREENSHOT_WAIT)
+
         
         # Take screenshot
         self.page.screenshot(

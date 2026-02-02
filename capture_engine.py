@@ -4,7 +4,7 @@ import json
 from js_discovery import JavaScriptDiscovery
 from cookies import click_cookie_button_smart,close_modals,take_screenshot
 from interaction_executor import InteractionExecutor,execute_from_json
-url = "https://rinvoq.com"
+url = "https://skyrizi.com"
 with sync_playwright() as playwright:
   
         browser = playwright.chromium.launch(headless=False)
