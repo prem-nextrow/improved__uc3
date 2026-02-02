@@ -1,0 +1,15 @@
+# Production-Grade Page Interaction Capture Tool
+# Requirements File
+
+# Core browser automation
+playwright==1.41.0
+
+# PDF generation
+reportlab==4.0.9
+Pillow==10.2.0
+
+# System monitoring (optional but recommended)
+psutil==5.9.8
+
+# Note: After installing requirements, run:
+# playwright install chromium
